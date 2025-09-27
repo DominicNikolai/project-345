@@ -1,0 +1,66 @@
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #1e1e1e;
+  }
+</style>
+
+<script>
+  import p5 from 'p5';
+
+  const sketch = (p: p5) => {
+    let cellSize = 20;
+    let cols: number;
+    let rows: number;
+    let offset = 0;
+
+    p.setup = () => {
+      p.createCanvas(p.windowWidth, p.windowHeight);
+      cols = Math.floor(p.width / cellSize);
+      rows = Math.floor(p.height / cellSize);
+      p.noStroke();
+    };
+
+    p.draw = () => {
+      p.background(20);
+
+      for (let x = 0; x < cols; x++) {
+        for (let y = 0; y < rows; y++) {
+          const xPos = x * cellSize;
+          const yPos = y * cellSize;
+          const distance = p.dist(p.mouseX, p.mouseY, xPos, yPos);
+          const size = p.map(
+            Math.sin(distance * 0.05 + offset),
+            -1,
+            1,
+            0,
+            cellSize
+          );
+          const r = p.map(Math.sin(offset + x * 0.1), -1, 1, 0, 255);
+          const g = p.map(Math.cos(offset + y * 0.1), -1, 1, 0, 255);
+          const b = p.map(Math.sin(offset + x * 0.05 + y * 0.05), -1, 1, 0, 255);
+
+          p.fill(r, g, b);
+          p.push();
+          p.translate(xPos + cellSize / 2, yPos + cellSize / 2);
+          p.rotate((x + y) * 0.1 + offset);
+          p.rectMode(p.CENTER);
+          p.rect(0, 0, size, size);
+          p.pop();
+        }
+      }
+
+      offset += 0.05;
+    };
+
+    p.windowResized = () => {
+      p.resizeCanvas(p.windowWidth, p.windowHeight);
+      cols = Math.floor(p.width / cellSize);
+      rows = Math.floor(p.height / cellSize);
+    };
+  };
+
+  new p5(sketch);
+</script>
